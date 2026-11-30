@@ -15,6 +15,7 @@ As atividades presentes foram desenvolvidas para demonstração de conceitos de 
 - [Projetos com Aplicações Reais](#-projetos-com-aplicações-reais)
   - [Projeto API-LocalStorage](#projeto-api-localstorage)
   - [Projeto API-FASTIFY](#projeto-api-fastify)
+- [Trilha: API REST com Node.js + TypeScript](#-trilha-api-rest-com-nodejs--typescript)
 
 
 
@@ -55,3 +56,20 @@ Na pasta `ARRAYs` estão presentes conceitos de manipulação de dados, demonstr
 
 ### Projeto API-FASTIFY
 - Projeto com o objetivo de aprender a manipulação e criação de APIs utilizando Fastify.
+
+---
+
+## 🧭 Trilha: API REST com Node.js + TypeScript
+
+Trilha de estudo em 8 missões, na pasta [`atividades/`](atividades/README.md). Cada missão tem um `GUIA.md` com requisitos, exemplos de outro assunto, perguntas-guia, leituras e checklist, e evolui o código da missão anterior até virar uma API completa.
+
+| # | Missão | Conceitos principais |
+|---|---|---|
+| 1 | [Servidor HTTP puro](atividades/01-servidor-http/GUIA.md) | HTTP, `node:http`, streams, JSON |
+| 2 | [CRUD com Express](atividades/02-express-crud/GUIA.md) | rotas, middlewares, camadas |
+| 3 | [Validação e erros](atividades/03-validacao-erros/GUIA.md) | Zod, middleware de erro |
+| 4 | [PostgreSQL](atividades/04-postgres/GUIA.md) | Docker, SQL, `pg`, SQL injection |
+| 5 | [Autenticação JWT](atividades/05-auth-jwt/GUIA.md) | bcrypt, JWT, autorização, IDOR |
+| 6 | [Testes](atividades/06-testes/GUIA.md) | Vitest, Supertest, banco de testes |
+| 7 | [Segurança, parte 2](atividades/07-seguranca/GUIA.md) | Helmet, CORS, rate limit, refresh token |
+| 8 | [Deploy e CI](atividades/08-deploy-ci/GUIA.md) | ESLint, Docker multi-stage, GitHub Actions, deploy |
