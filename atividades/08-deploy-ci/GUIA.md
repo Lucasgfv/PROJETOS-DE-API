@@ -271,3 +271,35 @@ Estrutura (a mesma do seu padrão):
 - Como resolveu o conflito TypeScript 7 × typescript-eslint, e por quê.
 - Os problemas do Dockerfile "ruim" e como o seu resolve cada um.
 - O caminho de um `git push` até a CI ficar verde (ou vermelha).
+
+---
+
+## 📋 Enunciado completo da missão
+
+> **Contexto:** um recrutador pediu para ver a sua API **funcionando**. Hoje ela só roda no seu computador, depende de passos que só você sabe fazer, e nada garante que um commit novo não quebrou algo. É o clássico "na minha máquina funciona".
+>
+> **Por que fazer assim:** Docker faz a API rodar igual em qualquer lugar, a CI confere qualidade e testes a cada push sem depender de você lembrar, e o deploy coloca a API onde qualquer pessoa pode testar. Juntos, eles transformam um exercício num **projeto profissional de portfólio**.
+
+**Sua tarefa:** publicar a API da Missão 7 como um **projeto completo**: repositório próprio, padrão de código, imagem Docker, CI no GitHub Actions e deploy público.
+
+### O que entregar
+
+| Peça | Requisito | Como provar |
+|---|---|---|
+| Repositório | público e próprio (ex.: `tasks-api`), commits no seu padrão | link do GitHub |
+| Qualidade | ESLint + Prettier configurados (resolvendo o conflito TS 7 × typescript-eslint) | `pnpm lint` sem erros |
+| Build | `pnpm build` gera o `dist/`, e `pnpm start` roda o JS compilado | rodar sem `tsx` |
+| Docker | Dockerfile multi-stage, só dependências de produção, usuário não-root, e `.dockerignore` | `docker images` mostra uma imagem enxuta |
+| Compose | API + banco sobem com um comando, e a API espera o banco ficar pronto | `docker compose up` numa máquina "limpa" |
+| CI | a cada push e PR: lint, typecheck e testes, com Postgres | badge verde no README |
+| Deploy | API e banco num serviço gratuito, com segredos de produção diferentes dos de desenvolvimento | `GET https://<sua-url>/health` → 200 |
+| README | sobre, tecnologias, como rodar, endpoints, segurança, testes, link e badge | um recrutador entende o projeto em 2 minutos |
+
+### Regras
+- Nenhum segredo no repositório, nem no histórico de commits.
+- O deploy usa `trust proxy` (Missão 7) e SSL na conexão com o banco, se o serviço exigir.
+
+### Entrega
+- O link do repositório e o link da API no ar.
+- Um commit de teste que quebra um teste, para mostrar a CI ficando vermelha (depois, reverta).
+- O checklist da seção 11 completo.

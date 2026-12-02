@@ -283,3 +283,43 @@ atividades/01-servidor-http/
 - [ ] Tipo `Task` definido
 
 Quando terminar (ou travar), me mande o código e diga **o que tentou, o que esperava e o que aconteceu**. Eu reviso apontando o porquê, e a correção fica com você.
+
+---
+
+## 📋 Enunciado completo da missão
+
+> **Contexto:** uma equipe está criando um app de lista de tarefas e precisa de um backend mínimo para validar a ideia antes de escolher um framework. O app já espera que **toda** resposta venha em JSON, com o status HTTP correto. Hoje, quando algo dá errado, o app trava, porque recebe HTML, texto solto ou resposta nenhuma.
+>
+> **Por que fazer assim:** escrever o servidor sem framework mostra o que acontece "por baixo" de toda API: ler o método e a URL, juntar o corpo da requisição, decidir o status e montar a resposta. Esse é o alicerce de todas as próximas missões.
+
+**Sua tarefa:** criar um **servidor HTTP puro** (só `node:http`, sem Express nem outra biblioteca) na porta **3000**, que guarda as tarefas **em memória** e responde às rotas abaixo.
+
+### Rotas
+
+| Método e rota | Corpo enviado | Resposta de sucesso |
+|---|---|---|
+| `GET /health` | (nenhum) | **200** `{ "status": "ok" }` |
+| `GET /tasks` | (nenhum) | **200** `[ { "id": 1, "title": "Estudar HTTP", "done": false } ]` |
+| `POST /tasks` | `{ "title": "Estudar HTTP" }` | **201** `{ "id": 1, "title": "Estudar HTTP", "done": false }` |
+
+### Problemas de dados inválidos que o servidor deve resolver
+
+| Situação | Resposta esperada |
+|---|---|
+| Corpo que não é JSON válido (ex.: `{"title":`) | **400** `{ "error": "JSON inválido" }` |
+| `title` ausente, que não é texto, ou vazio | **400** `{ "error": "O campo title é obrigatório" }` |
+| Rota ou método que não existe (ex.: `DELETE /tasks`, `GET /abc`) | **404** `{ "error": "Rota não encontrada" }` |
+
+As mensagens podem ser outras, mas o **formato** (`{ "error": "..." }`) deve ser o mesmo em todos os erros.
+
+### Regras
+- Toda resposta, inclusive os erros, tem o header `Content-Type: application/json`.
+- O `id` é gerado pelo servidor (sequencial, sem repetir) e `done` sempre começa como `false`.
+- O cliente só envia o `title`. Qualquer outro campo (como `id` ou `done`) é ignorado.
+- Uma requisição ruim **nunca** pode derrubar o servidor.
+- A tarefa tem um tipo TypeScript (`Task`).
+
+### Entrega
+- O código na pasta da missão (sugestão: `src/server.ts`).
+- Prova de que funciona: as 3 rotas e os 3 casos de erro testados no Thunder Client (ou curl).
+- O checklist da seção 9 completo.

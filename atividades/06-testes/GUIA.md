@@ -280,3 +280,40 @@ O relatório mostra quais linhas **nunca** foram executadas pelos testes.
 - Por que separou `app` de `server`.
 - Como garante que um teste não interfere no outro.
 - Qual teste você considera o mais importante da suíte, e por quê.
+
+---
+
+## 📋 Enunciado completo da missão
+
+> **Contexto:** na semana passada, uma mudança no login **quebrou o cadastro**, e ninguém percebeu por dois dias. Testar tudo na mão no Thunder Client depois de cada alteração não está funcionando: é lento e sempre fica algum caso de fora.
+>
+> **Por que fazer assim:** testes automatizados são uma rede de segurança. Com um comando você confere a API inteira em segundos, antes de cada commit. Testar com um banco real (de testes) pega os bugs onde eles mais aparecem: na junção entre rota, validação e banco.
+
+**Sua tarefa:** criar uma **suíte de testes automatizados** com **Vitest + Supertest** para a API da Missão 5, rodando num **banco de testes separado**, com cada teste independente dos outros.
+
+### Cenários obrigatórios
+
+| Área | Cenário | Resultado esperado |
+|---|---|---|
+| Unitário | 2 funções puras suas (ex.: um schema Zod, um helper) | casos válidos e inválidos |
+| Saúde | `GET /health` | 200 |
+| Cadastro | dados válidos | 201, e a resposta não tem `password_hash` |
+| Cadastro | senha curta | 400 |
+| Cadastro | email repetido | 409 |
+| Login | credenciais certas | 200 com `token` |
+| Login | senha errada × email inexistente | 401 com a **mesma** mensagem |
+| Tarefas | qualquer rota sem token | 401 |
+| Tarefas | criar, listar, buscar, atualizar e apagar | caminho feliz de cada uma |
+| Tarefas | um erro de cada rota (dado inválido ou id inexistente) | 400 ou 404 |
+| Isolamento | usuário B tenta ler, alterar e apagar uma tarefa de A | bloqueado nas três |
+
+### Regras
+- O app Express é **criado e exportado** num arquivo, e o `listen` fica em outro.
+- Os testes **nunca** usam o banco de desenvolvimento.
+- Cada teste começa com o banco limpo e não depende da ordem dos outros.
+- A suíte termina sozinha (sem ficar "pendurada").
+
+### Entrega
+- `pnpm test` roda todos os cenários e passa.
+- Prova de que os testes testam de verdade: quebre uma regra de propósito (ex.: tire a checagem de `user_id`) e mostre um teste falhando.
+- O checklist da seção 9 completo.

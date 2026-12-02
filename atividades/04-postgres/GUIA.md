@@ -209,3 +209,47 @@ console.log(sql);
 - O que é SQL injection e como o seu código se protege.
 - O que acontece, da requisição até o banco e de volta, num `POST /tasks`.
 - Por que os dados sobrevivem ao `down` (e quando **não** sobreviveriam).
+
+---
+
+## 📋 Enunciado completo da missão
+
+> **Contexto:** o servidor reiniciou durante uma atualização e **todas as tarefas sumiram**, porque estavam na memória. Além disso, um colega perguntou se a API está protegida contra **SQL injection**, já que agora vai conversar com um banco.
+>
+> **Por que fazer assim:** um banco relacional guarda os dados com segurança e regras (tipos, obrigatoriedade). Escrever o SQL você mesmo, com queries parametrizadas, ensina o que acontece por baixo de qualquer ORM e como evitar uma das falhas mais exploradas da web.
+
+**Sua tarefa:** trocar o array em memória por um **PostgreSQL rodando no Docker**, acessado com a biblioteca `pg` e **SQL puro**, sem mudar o comportamento de nenhuma rota da Missão 3.
+
+### O que construir
+
+| Peça | Requisito |
+|---|---|
+| `docker-compose.yml` | sobe o Postgres com **volume** (os dados sobrevivem a `docker compose down` + `up`) |
+| `db/init.sql` | cria a tabela `tasks` (`id` gerado pelo banco, `title` obrigatório, `done` com padrão `false`, `created_at` automático) e roda sozinho na primeira subida |
+| `.env` e `.env.example` | credenciais só no `.env` (fora do git); o `.env.example` (no git) lista as variáveis com valores falsos |
+| Camada de service | passa a usar `pool.query(...)`; routes e controllers continuam iguais |
+
+### Resposta de uma tarefa (agora com data)
+
+```json
+{ "id": 1, "title": "Subir o banco", "done": false, "createdAt": "2026-12-01T13:00:00.000Z" }
+```
+O banco usa `created_at`, mas a API responde em **camelCase** (`createdAt`).
+
+### Problemas que a API deve resolver
+
+| Situação | Resposta esperada |
+|---|---|
+| Todas as situações da Missão 3 | mesmo comportamento de antes |
+| `UPDATE`/`DELETE` de um `id` que não existe | **404** (descoberto pelo resultado da query) |
+| Banco fora do ar e chamada a `GET /health` | **503** `{ "status": "error", "database": "down" }` |
+| Título com aspas ou SQL malicioso (ex.: `Duna'; DROP TABLE tasks; --`) | é salvo como **texto comum**, e nada é executado |
+
+### Regras
+- **Toda** query com valor vindo do usuário usa parâmetros (`$1`, `$2`...). Concatenação de valores no SQL é proibida.
+- A API se recusa a iniciar se `DATABASE_URL` não estiver definida.
+
+### Entrega
+- `docker compose up -d` + iniciar a API e tudo funciona, sem passos manuais no banco.
+- Teste de persistência: criar tarefas, rodar `docker compose down` e `up`, e as tarefas continuam lá.
+- O checklist da seção 7 completo.

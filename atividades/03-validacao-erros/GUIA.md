@@ -227,3 +227,56 @@ Isso é **opcional**: validar direto no controller também está certo. Mas, se 
 - O caminho de um erro desde o `throw` até a resposta que chega ao cliente.
 - Por que validação no TypeScript não basta.
 - Que informação o seu 500 esconde, e por quê.
+
+---
+
+## 📋 Enunciado completo da missão
+
+> **Contexto:** o app começou a ser usado e chegaram três reclamações: (1) cada rota devolve erro num formato diferente, e o app não consegue mostrar a mensagem ao usuário; (2) quem manda um JSON quebrado recebe uma **página HTML**; (3) num erro inesperado, a resposta mostrou o **stack trace**, com caminhos de pastas do servidor, uma informação útil para atacantes.
+>
+> **Por que fazer assim:** validar com schemas (Zod) deixa as regras num lugar só e gera os tipos TypeScript automaticamente. Centralizar os erros num middleware garante que **toda** falha saia no mesmo formato, e que detalhes internos fiquem só no log.
+
+**Sua tarefa:** evoluir a API da Missão 2 para validar todos os dados de entrada com **Zod** e tratar todos os erros num **único middleware de erro**, com um formato de resposta padronizado.
+
+### Formato padrão de erro (para TODOS os erros)
+
+```json
+{
+  "error": {
+    "message": "Dados inválidos",
+    "details": [
+      { "field": "title", "message": "O título deve ter entre 1 e 100 caracteres" }
+    ]
+  }
+}
+```
+O `details` só aparece em erros de validação. Os nomes dos campos dentro de `details` podem ser outros, desde que sejam consistentes.
+
+### Regras de validação
+
+| Campo | Regra |
+|---|---|
+| `title` | texto, sem espaços sobrando nas pontas, de 1 a 100 caracteres |
+| `done` | booleano; opcional na criação (padrão `false`) |
+| corpo do `PATCH` | mesmos campos, todos opcionais, mas **pelo menos um** deve vir |
+| `:id` da URL | número inteiro positivo |
+| campos desconhecidos | ignorados; nunca alteram a tarefa |
+
+### Problemas que a API deve resolver
+
+| Situação | Resposta esperada |
+|---|---|
+| Corpo não passa na validação | **400**, com `details` por campo |
+| JSON quebrado | **400** em JSON (nunca HTML) |
+| `:id` inválido | **400** |
+| Tarefa ou rota inexistente | **404** no formato padrão |
+| Erro inesperado (bug) | **500** `{ "error": { "message": "Erro interno" } }`, com o detalhe completo **só no log** |
+
+### Regras de código
+- Os tipos da tarefa saem do schema (`z.infer`), e não são escritos duas vezes.
+- Nenhum controller escreve `res.status(400)` ou `res.status(404)`: eles **lançam** erros, e só o middleware de erro **responde**.
+
+### Entrega
+- Código na pasta da missão, com os schemas e o middleware de erro.
+- Todos os casos da tabela testados, incluindo um erro inesperado provocado de propósito.
+- O checklist da seção 7 completo.

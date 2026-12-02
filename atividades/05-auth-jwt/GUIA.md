@@ -234,3 +234,43 @@ SELECT * FROM orders WHERE customer_id = $1;
 - A diferença entre autenticação e autorização, com exemplos do seu código.
 - O que um atacante consegue (e não consegue) fazer com um JWT roubado.
 - Como você testou que um usuário não acessa as tarefas do outro.
+
+---
+
+## 📋 Enunciado completo da missão
+
+> **Contexto:** o app vai ser liberado para várias pessoas, mas hoje **todo mundo vê e altera as tarefas de todo mundo**, e não existe login. Antes do lançamento, cada pessoa precisa ter uma conta, e as tarefas precisam ser **privadas**.
+>
+> **Por que fazer assim:** senha nunca é guardada em texto (bcrypt), e o JWT permite saber quem está fazendo a requisição sem guardar sessão no servidor. Separar **autenticação** (quem é você) de **autorização** (o que você pode acessar) evita a falha mais comum em APIs: um usuário acessar dados de outro só trocando um número na URL (IDOR).
+
+**Sua tarefa:** adicionar **cadastro, login e autenticação por JWT** à API da Missão 4, e fazer cada usuário enxergar e alterar **somente as próprias tarefas**.
+
+### Rotas novas
+
+| Método e rota | Corpo enviado | Resposta de sucesso |
+|---|---|---|
+| `POST /auth/register` | `{ "email": "ana@email.com", "password": "senhaForte123" }` | **201** `{ "id": 1, "email": "ana@email.com" }` |
+| `POST /auth/login` | `{ "email": "ana@email.com", "password": "senhaForte123" }` | **200** `{ "token": "eyJhbGciOi..." }` |
+| `GET /auth/me` | (nenhum; header `Authorization: Bearer <token>`) | **200** `{ "id": 1, "email": "ana@email.com" }` |
+| todas as `/tasks` | iguais às da Missão 4, **mais** o header `Authorization` | mesmas respostas, mas só com as tarefas do usuário logado |
+
+### Problemas que a API deve resolver
+
+| Situação | Resposta esperada |
+|---|---|
+| Cadastro com email inválido ou senha com menos de 8 caracteres | **400** com `details` |
+| Cadastro com email já usado (inclusive com letras maiúsculas diferentes) | **409** |
+| Login com email inexistente **ou** senha errada | **401** com **a mesma mensagem** nos dois casos |
+| Requisição sem token, com token inválido ou expirado | **401** |
+| Usuário A acessa, altera ou apaga uma tarefa do usuário B | **403** ou **404**: você decide e justifica |
+
+### Regras
+- No banco: tabela `users` (`id`, `email` único, `password_hash`, `created_at`) e coluna `user_id` em `tasks`, como chave estrangeira.
+- A senha é salva **só** como hash bcrypt, e o hash **nunca** aparece em nenhuma resposta.
+- O token é assinado com `JWT_SECRET` (do `.env`) e expira (ex.: em 1 hora).
+- O `user_id` de uma tarefa vem **do token**, nunca do corpo da requisição.
+
+### Entrega
+- Código e SQL atualizados na pasta da missão, e `JWT_SECRET` no `.env.example` (com valor falso).
+- Teste com **dois usuários**: A cria tarefas, e B não consegue ver, alterar nem apagar nenhuma delas.
+- O checklist da seção 9 completo.

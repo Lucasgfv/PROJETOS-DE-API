@@ -33,5 +33,5 @@ Cada pasta é uma missão com um `GUIA.md`: requisitos, exemplos de **outro assu
 1. Leia o guia inteiro antes de codar.
 2. Rode os exemplos num arquivo de rascunho e faça os "🧪 Experimente".
 3. Responda as perguntas-guia (de cabeça ou por escrito).
-4. Resolva, conferindo o checklist.
+4. Resolva seguindo o **📋 Enunciado completo** no fim do guia (contexto, rotas, casos de erro e entrega), conferindo o checklist.
 5. Peça a revisão estilo entrevista e prepare-se usando a seção "🎤".

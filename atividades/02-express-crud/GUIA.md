@@ -257,3 +257,47 @@ app.use("/books", booksRouter); // tudo do router ganha o prefixo /books
 - Por que dividiu as responsabilidades do jeito que dividiu.
 - Como o seu logger descobre o status e o tempo.
 - O que acontece, passo a passo, quando chega um `PATCH /tasks/1`.
+
+---
+
+## 📋 Enunciado completo da missão
+
+> **Contexto:** o protótipo da Missão 1 agradou. Agora o app precisa **editar, concluir, apagar e filtrar** tarefas. A equipe vai crescer, então o código precisa ser organizado de forma que outra pessoa ache cada coisa sem ler tudo.
+>
+> **Por que fazer assim:** o Express resolve o trabalho repetitivo que você fez na mão (roteamento, leitura do corpo, JSON), e a separação em camadas é como o mercado organiza APIs. Quando o array virar banco de dados na Missão 4, só uma camada vai mudar.
+
+**Sua tarefa:** reescrever a API de tarefas com **Express**, com o CRUD completo, dados em memória, código separado em `routes`, `controllers` e `services`, e um middleware de log próprio.
+
+### Rotas
+
+| Método e rota | Corpo enviado | Resposta de sucesso |
+|---|---|---|
+| `GET /health` | (nenhum) | **200** `{ "status": "ok" }` |
+| `GET /tasks` | (nenhum) | **200** lista de tarefas |
+| `GET /tasks?done=true` | (nenhum) | **200** só as concluídas (`done=false`: só as pendentes) |
+| `GET /tasks/:id` | (nenhum) | **200** a tarefa |
+| `POST /tasks` | `{ "title": "Ler sobre REST" }` | **201** a tarefa criada |
+| `PATCH /tasks/:id` | `{ "done": true }` e/ou `{ "title": "..." }` | **200** a tarefa atualizada |
+| `DELETE /tasks/:id` | (nenhum) | **204** sem corpo |
+
+### Problemas de dados inválidos que a API deve resolver
+
+| Situação | Resposta esperada |
+|---|---|
+| Tarefa com o `id` informado não existe | **404** `{ "error": "Tarefa não encontrada" }` |
+| `:id` que não é número inteiro (ex.: `/tasks/abc`) | **400** ou **404**: você decide e justifica na revisão |
+| `POST` sem `title`, ou com `title` vazio ou que não é texto | **400** |
+| `PATCH` com corpo vazio (`{}`) | **400** |
+| `PATCH` com `done` que não é booleano (ex.: `"sim"`) | **400** |
+| `?done=` com valor diferente de `true` ou `false` | **400** |
+| Rota que não existe | **404** em JSON |
+
+### Regras
+- O `PATCH` altera **só** os campos enviados, e nunca o `id`.
+- O log mostra, para cada requisição: método, URL, status e tempo em ms (ex.: `PATCH /tasks/1 200 3ms`).
+- Nenhum `any` no código.
+
+### Entrega
+- Código na pasta da missão, com arquivos separados por camada.
+- As 7 rotas e todos os casos de erro testados.
+- O checklist da seção 8 completo.

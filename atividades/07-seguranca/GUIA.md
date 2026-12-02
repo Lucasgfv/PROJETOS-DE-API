@@ -244,3 +244,45 @@ app.use(express.json({ limit: "1kb" })); // exemplo bem pequeno para testar
 - O que é CORS, quem o aplica, e por que ele não protege contra `curl`.
 - O fluxo completo: login → token expira → refresh → logout.
 - Por que SHA-256 serve para o refresh token mas não para a senha.
+
+---
+
+## 📋 Enunciado completo da missão
+
+> **Contexto:** antes do lançamento, uma auditoria de segurança analisou a API e entregou um relatório com **5 achados**. A missão é corrigir cada um e **provar** a correção com um teste.
+>
+> **Por que fazer assim:** cada achado é um problema real e comum em APIs. Corrigir e explicar esses pontos é exatamente o que se espera de alguém que estuda desenvolvimento e cybersecurity ao mesmo tempo.
+
+**Sua tarefa:** corrigir os achados abaixo na API da Missão 6, com um teste automatizado para cada correção.
+
+### Relatório da auditoria
+
+| # | Achado | Risco | Correção esperada |
+|---|---|---|---|
+| 1 | A resposta revela `X-Powered-By: Express` e não tem headers de segurança | facilita o reconhecimento e ataques no navegador | Helmet ativo; o `X-Powered-By` some |
+| 2 | O frontend web (outra origem) não consegue chamar a API, e alguém sugeriu "liberar tudo" no CORS | liberar todas as origens expõe os usuários | CORS liberado **só** para as origens de `CORS_ORIGINS` (`.env`) |
+| 3 | O login aceita tentativas ilimitadas | força bruta de senhas | no máximo 5 tentativas a cada 15 min por IP, e a 6ª dá **429** em JSON; mais um limite geral, mais folgado, para a API toda |
+| 4 | A API aceita corpos de qualquer tamanho | consumo de memória (DoS) | limite de tamanho (ex.: 10 kb), e acima disso **413** em JSON |
+| 5 | O token dura muito e não pode ser revogado | um token roubado vale até expirar | access token de 15 min + refresh token de 7 dias, com rotação e logout |
+
+### Rotas novas (achado 5)
+
+| Método e rota | Corpo enviado | Resposta de sucesso |
+|---|---|---|
+| `POST /auth/login` (alterada) | igual à Missão 5 | **200** `{ "accessToken": "...", "refreshToken": "..." }` |
+| `POST /auth/refresh` | `{ "refreshToken": "..." }` | **200** com um **par novo**; o refresh usado deixa de valer |
+| `POST /auth/logout` | `{ "refreshToken": "..." }` | **204**; o refresh é revogado |
+
+| Situação | Resposta esperada |
+|---|---|
+| Refresh inexistente, expirado, revogado ou **já usado** | **401** |
+| Access token expirado | **401** (o cliente usa o refresh para conseguir outro) |
+
+### Regras
+- O refresh token é um valor aleatório forte, guardado no banco **só como hash**, com data de expiração.
+- O rate limit não pode quebrar a suíte de testes, e também não pode ser desligado em produção.
+
+### Entrega
+- Cada achado corrigido, com pelo menos um teste novo, e `pnpm test` passando.
+- O teste do CORS na página servida na porta 5500 (seção 3), antes e depois da correção.
+- O checklist da seção 9 completo.
